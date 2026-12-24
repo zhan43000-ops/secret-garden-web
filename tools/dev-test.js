@@ -1,0 +1,7 @@
+// 仅本地调试：模拟手指
+const cv=document.getElementById('c');window.T={ev(t,id,x,y,type='touch'){cv.dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:x,clientY:y,pointerType:type,bubbles:true}))},w:s=>new Promise(r=>setTimeout(r,s*1000)),
+async hold(pts,s){pts.forEach((p,i)=>T.ev('pointerdown',50+i,p[0],p[1]));await T.w(s);pts.forEach((p,i)=>T.ev('pointerup',50+i,p[0],p[1]))},async tap(x,y){T.ev('pointerdown',70,x,y);await T.w(.06);T.ev('pointerup',70,x,y)},
+async drag(a,b,s=.3,id=80){T.ev('pointerdown',id,a[0],a[1]);for(let i=1;i<=8;i++){await T.w(s/8);T.ev('pointermove',id,a[0]+(b[0]-a[0])*i/8,a[1]+(b[1]-a[1])*i/8)}T.ev('pointerup',id,b[0],b[1])}};
+window.go=async(x,y,r=.5,max=14)=>{const g=sg.cur,t0=performance.now();while(Math.hypot(x-g.gx,y-g.gy)>r){if(performance.now()-t0>max*1000){sg.input.my=0;return ['STUCK',g.gx.toFixed(2),g.gy.toFixed(2),g.mode]}g.yaw=Math.atan2(-(x-g.gx),y-g.gy);sg.input.mx=0;sg.input.my=1;await T.w(.05)}sg.input.my=0;return ['ok',g.gx.toFixed(2),g.gy.toFixed(2),g.mode]};
+window.ready=async()=>{while(!sg.cur||!sg.garden||sg.cur!==sg.garden||sg.cur.it<90)await T.w(.2)};window.act=t=>{const b=[...document.querySelectorAll('.act')].find(b=>b.innerText.includes(t));if(!b)return 'no '+t;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));return t};window.item=n=>sg.garden.items.find(i=>i.id===n);
+window.pump=()=>{sg.renderer.setAnimationLoop(null);window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),33);window.cancelAnimationFrame=clearTimeout;sg.renderer.setAnimationLoop(sg.frame)};
